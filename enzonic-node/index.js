@@ -150,6 +150,7 @@ function waitForTcp(port, timeoutMs = 15000) {
 
 const children = new Map();
 let stopping = false;
+let healthServerRef = null;
 
 function startManaged(name, command, args, env = process.env) {
   if (stopping) return;
@@ -203,6 +204,7 @@ async function main() {
     healthServer.once("error", reject);
     healthServer.listen(HEALTH_PORT, "0.0.0.0", resolve);
   });
+  healthServerRef = healthServer;
   console.log("Health endpoint listening on 0.0.0.0:" + HEALTH_PORT + "/health");
 
   startManaged("xray", xrayPath, ["run", "-c", XRAY_CONFIG]);
@@ -228,7 +230,13 @@ async function main() {
     host: cfg.domain,
     path: "/" + cfg.inPath,
     mode: "packet-up",
-    extra
+    extra: JSON.stringify({
+      xPaddingObfsMode: true,
+      xPaddingMethod: "tokenish",
+      xPaddingPlacement: "queryInHeader",
+      xPaddingHeader: cfg.padHeader,
+      xPaddingKey: cfg.padKey
+    })
   });
   console.log("VLESS share link: vless://" + cfg.uuid + "@" + cfg.domain + ":443?" + query.toString() + "#vless-xhttp-tls-argo");
   console.log("Cloudflare Public Hostname service must point to http://127.0.0.1:" + XRAY_PORT);
@@ -240,6 +248,9 @@ async function shutdown(signal) {
   console.log("Received " + signal + "; stopping child processes...");
   for (const child of children.values()) child.kill("SIGTERM");
   children.clear();
+  if (healthServerRef) {
+    await new Promise((resolve) => healthServerRef.close(resolve));
+  }
   process.exitCode = 0;
 }
 
