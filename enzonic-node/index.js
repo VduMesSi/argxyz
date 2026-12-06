@@ -213,13 +213,6 @@ async function main() {
     "tunnel", "--no-autoupdate", "--edge-ip-version", "auto", "--protocol", process.env.TUNNEL_PROTOCOL || "http2", "run"
   ], { ...process.env, TUNNEL_TOKEN: cfg.tunnelToken });
 
-  const extra = encodeURIComponent(JSON.stringify({
-    xPaddingObfsMode: true,
-    xPaddingMethod: "tokenish",
-    xPaddingPlacement: "queryInHeader",
-    xPaddingHeader: cfg.padHeader,
-    xPaddingKey: cfg.padKey
-  }));
   const query = new URLSearchParams({
     encryption: "none",
     security: "tls",
