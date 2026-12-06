@@ -1,0 +1,16 @@
+{
+  "name": "argxyz-enzonic-node",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Run Xray VLESS-XHTTP behind a Cloudflare Tunnel from a Node.js hosting environment.",
+  "main": "index.js",
+  "engines": {
+    "node": ">=18.17.0"
+  },
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "extract-zip": "^2.0.1"
+  }
+}
